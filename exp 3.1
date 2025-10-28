@@ -1,0 +1,245 @@
+-------File 1: login.html-------
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Login</title>
+</head>
+<body>
+    <h2>User Login</h2>
+    <form action="LoginServlet" method="post">
+        Username: <input type="text" name="username" required><br><br>
+        Password: <input type="password" name="password" required><br><br>
+        <input type="submit" value="Login">
+    </form>
+</body>
+</html>
+
+
+
+-------File 2: LoginServlet.java-------
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+public class LoginServlet extends HttpServlet {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        String user = request.getParameter("username");
+        String pass = request.getParameter("password");
+
+        // Hardcoded validation (you can connect to DB later)
+        if ("admin".equals(user) && "1234".equals(pass)) {
+            out.println("<h2>Welcome, " + user + "!</h2>");
+        } else {
+            out.println("<h3 style='color:red;'>Invalid username or password.</h3>");
+            out.println("<a href='login.html'>Try Again</a>");
+        }
+        out.close();
+    }
+}
+
+
+-------File 2: LoginServlet.java-------
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+public class LoginServlet extends HttpServlet {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        String user = request.getParameter("username");
+        String pass = request.getParameter("password");
+
+        // Hardcoded validation (you can connect to DB later)
+        if ("admin".equals(user) && "1234".equals(pass)) {
+            out.println("<h2>Welcome, " + user + "!</h2>");
+        } else {
+            out.println("<h3 style='color:red;'>Invalid username or password.</h3>");
+            out.println("<a href='login.html'>Try Again</a>");
+        }
+        out.close();
+    }
+}
+
+
+------web.xml (for mapping Servlet)------
+<web-app>
+    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/LoginServlet</url-pattern>
+    </servlet-mapping>
+</web-app>
+
+
+------------------Part B: Display Employee Records with JDBC and Servlet Integration-----------------
+
+
+CREATE TABLE Employee (
+    EmpID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Salary DOUBLE
+);
+
+INSERT INTO Employee VALUES (101, 'Amit', 50000), (102, 'Riya', 60000), (103, 'Vikram', 55000);
+
+
+-------------File 1: searchEmployee.html------------------
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Search</title>
+</head>
+<body>
+    <h2>Search Employee by ID</h2>
+    <form action="EmployeeServlet" method="get">
+        Enter Employee ID: <input type="text" name="empid">
+        <input type="submit" value="Search">
+    </form>
+    <hr>
+    <a href="EmployeeServlet">View All Employees</a>
+</body>
+</html>
+
+-----------File 2: EmployeeServlet.java---------------
+import java.io.*;
+import java.sql.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+public class EmployeeServlet extends HttpServlet {
+    private static final String URL = "jdbc:mysql://localhost:3306/your_db";
+    private static final String USER = "root";
+    private static final String PASS = "root";
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+        String empid = request.getParameter("empid");
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection con = DriverManager.getConnection(URL, USER, PASS);
+            Statement stmt = con.createStatement();
+
+            String query;
+            if (empid != null && !empid.isEmpty()) {
+                query = "SELECT * FROM Employee WHERE EmpID=" + empid;
+            } else {
+                query = "SELECT * FROM Employee";
+            }
+
+            ResultSet rs = stmt.executeQuery(query);
+            out.println("<h2>Employee Details</h2>");
+            out.println("<table border='1'><tr><th>ID</th><th>Name</th><th>Salary</th></tr>");
+
+            boolean found = false;
+            while (rs.next()) {
+                found = true;
+                out.println("<tr><td>" + rs.getInt("EmpID") + "</td><td>" +
+                            rs.getString("Name") + "</td><td>" +
+                            rs.getDouble("Salary") + "</td></tr>");
+            }
+
+            if (!found) out.println("<tr><td colspan='3'>No record found.</td></tr>");
+            out.println("</table>");
+            con.close();
+        } catch (Exception e) {
+            out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+
+
+-----------------------Part C: Student Attendance Portal Using JSP and Servlet------------------
+
+CREATE TABLE Attendance (
+    StudentID INT,
+    Date DATE,
+    Status VARCHAR(10)
+);
+
+
+-------------File 1: attendance.jsp-----------------
+<%@ page language="java" contentType="text/html; charset=UTF-8" %>
+<html>
+<head>
+    <title>Student Attendance</title>
+</head>
+<body>
+    <h2>Attendance Form</h2>
+    <form action="AttendanceServlet" method="post">
+        Student ID: <input type="text" name="studentId" required><br><br>
+        Date: <input type="date" name="date" required><br><br>
+        Status:
+        <select name="status">
+            <option>Present</option>
+            <option>Absent</option>
+        </select><br><br>
+        <input type="submit" value="Submit Attendance">
+    </form>
+</body>
+</html>
+
+
+
+
+---------------File 2: AttendanceServlet.java-------------------
+import java.io.*;
+import java.sql.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+public class AttendanceServlet extends HttpServlet {
+    private static final String URL = "jdbc:mysql://localhost:3306/your_db";
+    private static final String USER = "root";
+    private static final String PASS = "root";
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        String id = request.getParameter("studentId");
+        String date = request.getParameter("date");
+        String status = request.getParameter("status");
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection con = DriverManager.getConnection(URL, USER, PASS);
+            PreparedStatement ps = con.prepareStatement(
+                "INSERT INTO Attendance VALUES (?, ?, ?)");
+            ps.setInt(1, Integer.parseInt(id));
+            ps.setString(2, date);
+            ps.setString(3, status);
+
+            int i = ps.executeUpdate();
+            if (i > 0)
+                out.println("<h3>Attendance submitted successfully!</h3>");
+            else
+                out.println("<h3>Error saving attendance.</h3>");
+
+            con.close();
+        } catch (Exception e) {
+            out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+
+
